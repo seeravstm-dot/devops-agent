@@ -25,9 +25,9 @@ def check_infrastructure():
 
 def consult_local_ai_layer(metrics):
     print("[AI LAYER] Analyzing infrastructure metrics...")
-    time.sleep(1.5) # Имитируем задержку ответа нейросети
+    time.sleep(1.5) # Simulate LLM API latency
     
-    # Мокаем идеальный ответ от Gemini 2.5, который должен был прийти по API
+    # Mocking the ideal JSON response expected from Gemini 2.5 API
     if metrics["status_code"] == 502:
         simulated_response = {
             "status": "ANOMALY",
@@ -46,11 +46,11 @@ def consult_local_ai_layer(metrics):
 def execute_remediation(action):
     print(f"[HEALING] Received action command from AI: {action}")
     
-    # Наш БЕЛЫЙ СПИСОК (Whitelist) безопасных операций
+    # SECURITY LAYER: Strict command Whitelist execution
     if action == "fix_nginx_config":
         print("[EXECUTE] White-list validated! Initiating hot-fix for Nginx default.conf inside Docker...")
         
-        # Сисадминская команда: перезаписываем битый конфиг Nginx внутри работающего контейнера на исправный (код 200)
+        # Hot-fix execution: programmatic overwrite of the broken route with immediate Nginx reload
         fix_command = (
             "docker exec mock-web-service /bin/sh -c "
             "\"echo 'server { listen 80; location / { return 200 \\\"OK - Infrastructure Successfully Restored by AI Agent\\\"; } }' "
@@ -58,7 +58,7 @@ def execute_remediation(action):
         )
         
         try:
-            # Выполняем системную команду через Python subprocess
+            # Execute systemic container shell routine via Python subprocess
             subprocess.run(fix_command, shell=True, check=True)
             print("[SUCCESS] Infrastructure hot-fix applied. Nginx configuration reloaded successfully!")
         except Exception as e:
@@ -71,25 +71,25 @@ def execute_remediation(action):
         print("[HEALING] No action required or unknown command.")
 
 if __name__ == "__main__":
-    print("🚀 Autonomous DevOps Agent (Self-Healing Mode) started.\n")
+    print("?? Autonomous DevOps Agent (Self-Healing Mode) started.\n")
     
-    # ЭТАП 1: Мониторинг
+    # STEP 1: Telemetry & Monitoring Collection
     metrics = check_infrastructure()
     print(f"[INFO] Metrics:\n{json.dumps(metrics, indent=2)}")
     
-    # ЭТАП 2: Анализ и принятие решения ИИ
+    # STEP 2: Intent Analysis & AI Diagnostics Trigger
     if metrics["status_code"] == 502:
         print("\n[WARN] Infrastructure fault detected (HTTP 502)!")
         ai_decision_str = consult_local_ai_layer(metrics)
         print(f"[AI DECISION RECEIVED]:\n{ai_decision_str}\n")
         
-        # Парсим решение
+        # Parse decision object
         ai_decision = json.loads(ai_decision_str)
         
-        # ЭТАП 3: Автоматическое лечение инфраструктуры
+        # STEP 3: Automated Infrastructure Remediation
         execute_remediation(ai_decision["action"])
         
-        # ЭТАП 4: Финальная проверка работоспособности системы
+        # STEP 4: Post-Healing Verification Routine
         print("\n[MONITOR] Running post-healing verification check...")
         time.sleep(2)
         final_metrics = check_infrastructure()
