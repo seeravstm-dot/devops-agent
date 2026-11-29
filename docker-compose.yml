@@ -1,0 +1,27 @@
+# docker compose up
+#
+# Runs the agent's loop against a simulated stack: a fault that heals, one
+# that does not, a model returning a command instead of an action name, and a
+# dry run. No Docker socket, no network, no API key.
+#
+# For the real thing - a genuinely broken nginx, healed for real - use
+# test-infra/docker-compose.yml and run the agent on the host:
+#
+#   docker compose -f test-infra/docker-compose.yml up -d
+#   python -m agent.cli watch --max-polls 6 --poll 3
+
+services:
+  demo:
+    build: .
+    command: ["python", "-m", "demo.run"]
+
+  # Watching the real stack from inside a container needs the Docker socket,
+  # and mounting it gives this container control of the host. Left commented
+  # out deliberately: it should be a decision, not a default.
+  #
+  # agent:
+  #   build: .
+  #   command: ["python", "-m", "agent.cli", "watch"]
+  #   env_file: .env
+  #   volumes:
+  #     - /var/run/docker.sock:/var/run/docker.sock
